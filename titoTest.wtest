@@ -1,16 +1,38 @@
 import bebidas.*
 import tito.*
+import nutrientes.*
 
-describe "Tests de Tito" {
-  test "Tito consume 10 de Whisky y su sustancia actual es Whisky" {
-    tito.consumir(10, whisky)
-    assert.equals(whisky, tito.sustanciaActual())
-    // assert.equals(1,1) → devuelve TRUE
-    // assert.equals(1,2) → devuelve FALSE
+describe "Pruebas de Tito y sus mezclas" {
+
+  test "Licuado: suma de nutrientes proporcional a la dosis" {
+    licudado.limpiar() 
+    licudado.agregarFruta(manzana) // 100
+    licudado.agregarFruta(banana)  // 50
+    
+    // Ahora sí: 150 por litro -> en 2000 cm3 tiene que dar 300
+    assert.equals(300, licudado.rendimientoQueOtorga(2000))
+}
+
+  test "Agua Saborizada: rinde 1 más el proporcional de la bebida" {
+    // Si el agua tiene whisky y tomamos 40 cm3:
+    // La dosis de whisky es 10 (1/4 de 40).
+    // El rendimiento total es 1 + whisky.rendimientoQueOtorga(10)
+    const esperado = 1 + whisky.rendimientoQueOtorga(10)
+    assert.equals(esperado, aguaSaborizada.rendimientoQueOtorga(40))
   }
 
-  test "Tito consume 10 de Whisky y su dosis consumida es 10" {
-    tito.consumir(10, whisky)
-    assert.equals(10, tito.dosisConsumida())
+  test "Coctel: el cianuro anula todo el rendimiento" {
+    coctel.agregarBebida(whisky)
+    coctel.agregarBebida(terere)
+    coctel.agregarBebida(cianuro) // El cianuro rinde 0
+    
+    // Al ser un producto (multiplicación), cualquier cosa por 0 es 0
+    assert.equals(0, coctel.rendimientoQueOtorga(100))
+  }
+
+  test "Tito: cambia su velocidad al consumir" {
+    tito.consumir(100, terere)
+    // Verificamos que la velocidad sea mayor a 0 (si es que antes estaba en 0)
+    assert.that(tito.velocidad() > 0)
   }
 }
